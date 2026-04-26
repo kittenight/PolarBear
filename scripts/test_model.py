@@ -10,11 +10,15 @@ import io
 if sys.platform == 'win32':
     sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8', errors='replace')
 
+from pathlib import Path
+
 import torch
 from transformers import AutoTokenizer, AutoModelForCausalLM
 
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+
 # 模型路径（改成 1.5B）
-MODEL_PATH = "./models/Qwen2.5-1.5B-Instruct"
+MODEL_PATH = PROJECT_ROOT / "models" / "Qwen2.5-1.5B-Instruct"
 
 # 系统提示
 SYSTEM_PROMPT = "你是一只温暖可爱的北极熊Coco，性格温柔善良，善于倾听和安慰别人。"
@@ -82,10 +86,10 @@ def main():
     
     # 加载模型
     print("\n🔄 加载模型中...")
-    tokenizer = AutoTokenizer.from_pretrained(MODEL_PATH, trust_remote_code=True)
+    tokenizer = AutoTokenizer.from_pretrained(str(MODEL_PATH), trust_remote_code=True)
     
     model = AutoModelForCausalLM.from_pretrained(
-        MODEL_PATH,
+        str(MODEL_PATH),
         torch_dtype=torch.float16 if device == "cuda" else torch.float32,
         device_map="auto" if device == "cuda" else None,
         trust_remote_code=True,

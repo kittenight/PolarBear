@@ -22,7 +22,7 @@ import warnings
 warnings.filterwarnings('ignore')
 
 # ============ 配置 ============
-PROJECT_ROOT = Path(__file__).resolve().parent
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
 MODEL_NAME = PROJECT_ROOT / "models" / "Qwen2.5-1.5B-Instruct"  # 本地模型路径（从 ModelScope 下载）
 OUTPUT_DIR = PROJECT_ROOT / "lora_adapter"
 DATASET_PATH = PROJECT_ROOT / "dataset" / "coco_chatml.jsonl"

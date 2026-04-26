@@ -132,7 +132,7 @@ function pick(list) {
 
 // ============ 对话功能 ============
 
-const API_BASE = 'http://localhost:5000';
+const API_BASE = window.location.origin;
 
 // 聊天UI元素
 const chatPanel = document.getElementById('chatPanel');

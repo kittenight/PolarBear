@@ -6,11 +6,11 @@ Qwen2.5-3B-Instruct 模型文件完整性检查脚本
 import os
 from pathlib import Path
 
-MODEL_PATH = Path(__file__).parent / "models" / "Qwen2.5-3B-Instruct"
+MODEL_PATH = Path(__file__).resolve().parents[1] / "models" / "Qwen2.5-1.5B-Instruct"
 
 def check_model():
     print("=" * 60)
-    print("Qwen2.5-3B-Instruct 模型文件检查")
+    print("Qwen2.5-1.5B-Instruct 模型文件检查")
     print("=" * 60)
 
     # 必需文件列表

@@ -21,7 +21,7 @@ warnings.filterwarnings('ignore')
 os.environ["TF_CPP_MIN_LOG_LEVEL"] = "3"
 
 # ============ 配置 ============
-PROJECT_ROOT = Path(__file__).resolve().parent
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
 MODEL_NAME = PROJECT_ROOT / "models" / "Qwen2.5-1.5B-Instruct"  # 基础模型
 LORA_PATH = PROJECT_ROOT / "lora_adapter"  # LoRA 适配器
 

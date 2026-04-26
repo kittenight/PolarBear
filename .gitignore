@@ -5,6 +5,10 @@
 /httpRequests/
 .idea/
 __pycache__/
+*.log
+backend/static/audio/*.mp3
+backend/static/audio/*.wav
+backend/static/audio/*.webm
 
 
 /models/

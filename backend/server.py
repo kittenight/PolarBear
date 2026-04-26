@@ -1,28 +1,34 @@
-"""
-Flask 后端服务器 - 北极熊Coco对话服务
-抚慰人心，抗抑郁AI伴侣
-"""
-
-from flask import Flask, request, jsonify, send_file, send_from_directory
-from flask_cors import CORS
 import os
 import tempfile
+from pathlib import Path
+
+from flask import Flask, jsonify, request, send_file, send_from_directory
+from flask_cors import CORS
 
 from whisper_service import WhisperService
 from tts_service import TTSService
 from chat_service import ChatService
 
-app = Flask(__name__)
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+FRONTEND_DIR = PROJECT_ROOT / "frontend"
+VIDEO_DIR = FRONTEND_DIR / "video"
+
+app = Flask(__name__, static_folder=str(FRONTEND_DIR), static_url_path="")
 CORS(app)
 
-# 初始化服务
 whisper_service = WhisperService()
 tts_service = TTSService()
 chat_service = ChatService()
-VIDEO_DIR = os.path.join(os.path.dirname(__file__), "video")
+
 
 @app.route('/')
 def index():
+    """Return the frontend page from the backend service."""
+    return send_from_directory(FRONTEND_DIR, "index.html")
+
+
+@app.route('/api/health')
+def health():
     """健康检查"""
     return jsonify({
         "status": "ok",
@@ -200,10 +206,10 @@ def voice_chat():
 if __name__ == '__main__':
     print("""
     ==============================================
-       Coco companion backend starting...
+       Coco app starting...
 
-       Server: http://localhost:5000
-       Health: http://localhost:5000/
+       App:    http://localhost:5000
+       Health: http://localhost:5000/api/health
     ==============================================
     """)
     app.run(host='0.0.0.0', port=5000, debug=False, use_reloader=False)

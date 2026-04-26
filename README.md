@@ -1,138 +1,125 @@
-# 🐻‍❄️ Coco - 抗抑郁北极熊对话助手
+# Coco 北极熊陪伴应用
 
-一个温暖治愈的AI伴侣，基于北极熊Coco抚慰人心。
+Coco 是一个本地运行的北极熊情绪陪伴项目。当前版本使用 Flask 同时提供前端页面和后端 API：只需要启动一个后端服务，浏览器访问 `http://localhost:5000` 就能打开页面。
 
-## ✨ 功能
+> Coco 只能提供陪伴、自助调节和现实支持建议，不能替代医生、心理咨询师或紧急救助。
 
-- 💬 **文字对话** - 和Coco聊天，获得温暖的回复
-- 🎤 **语音输入** - 说话告诉Coco你的心情
-- 🔊 **语音回复** - Coco用温柔的声音回应你
-- 🤗 **LoRA微调** - 专为抗抑郁场景优化的AI模型
+## 当前能力
 
-## 🚀 快速开始
+- 文字聊天：Qwen2.5-1.5B-Instruct + Coco 系统提示词。
+- 安全拦截：自伤、自杀、吃药、流血、家暴、人身威胁等内容优先安全回应。
+- 动作视频：抱抱、亲亲、摸摸、跳舞、吃汉堡等触发本地短视频。
+- 语音输入：通过 Whisper 做 ASR。
+- 语音回复：通过 edge-tts 生成语音；网络不可用时前端可使用浏览器语音兜底。
+- LoRA 脚本：保留训练和测试脚本，但当前上线路径默认使用基础模型 + 提示词。
 
-### 1. 安装依赖
+## 目录结构
 
-```bash
-pip install -r requirements.txt
+```text
+PolarBear/
+├── backend/                  # Flask、LLM、ASR、TTS 服务
+│   ├── server.py             # 后端入口，同时托管 frontend 页面
+│   ├── chat_service.py       # Coco 对话、安全、动作规则
+│   ├── whisper_service.py    # 语音识别
+│   ├── tts_service.py        # 语音合成
+│   └── static/audio/         # 运行时生成的音频
+├── frontend/                 # 前端页面和静态资源
+│   ├── index.html
+│   ├── app.js
+│   ├── styles.css
+│   ├── assets/
+│   └── video/
+├── scripts/                  # 训练、测试、检查脚本
+├── dataset/                  # 微调数据
+├── models/                   # 本地模型，不提交 Git
+├── lora_adapter/             # LoRA 输出，不提交 Git
+├── docs/idea.txt             # 早期构思记录
+├── requirements.txt
+└── start_server.py           # 根目录启动入口
 ```
 
-### 2. 启动服务器
+## 启动
 
-```bash
+在项目根目录运行：
+
+```powershell
+conda activate cocoenv
 python start_server.py
 ```
 
-服务器启动后，打开浏览器访问:
-- **前端页面**: `http://localhost:5000`
-- **API测试**: `http://localhost:5000/`
+启动后访问：
 
-### 3. 使用对话功能
-
-1. 点击右下角的 💬 按钮打开对话面板
-2. 输入文字或点击麦克风图标语音输入
-3. Coco会温柔地回复你
-
-## 📁 项目结构
-
-```
-PolarBear/
-├── server.py           # Flask 后端服务
-├── chat_service.py     # 对话服务（AI模型）
-├── whisper_service.py  # 语音识别服务
-├── tts_service.py      # 语音合成服务
-├── train_lora.py       # LoRA微调脚本
-├── dataset/            # 语料库
-│   └── __init__.py     # 抗抑郁对话数据
-├── static/audio/        # 生成的音频文件
-├── index.html          # 前端页面
-├── styles.css          # 样式文件
-├── app.js              # 前端交互逻辑
-├── requirements.txt    # Python依赖
-└── start_server.py     # 启动器
+```text
+应用页面：http://localhost:5000
+健康检查：http://localhost:5000/api/health
 ```
 
-## 🔧 模型微调
+手机和电脑在同一个 Wi-Fi 时，可以访问：
 
-### 准备语料库
-
-语料库位于 `dataset/__init__.py`，包含以下类型的数据：
-- 温暖治愈类对话
-- 呼吸练习引导
-- 陪伴倾听对话
-- 正面情绪回应
-
-导出为训练格式：
-```bash
-python -m dataset
+```text
+http://你的电脑IP:5000
 ```
 
-### 开始微调
+例如：
 
-```bash
-python train_lora.py
+```text
+http://192.168.1.3:5000
 ```
 
-微调后，LoRA权重会保存到 `lora_adapter/` 目录。
+## API
 
-## 🎙️ 语音功能
-
-### 语音识别 (Whisper)
-- 默认使用 `small` 模型
-- 支持中文语音识别
-- 需要麦克风权限
-
-### 语音合成 (Edge-TTS)
-- 使用微软 Azure 语音服务
-- 声音: zh-CN-XiaoxiaoNeural（温柔女声）
-- 语速稍慢，更温柔
-
-## 🐻 Coco 的对话风格
-
-Coco会这样回复你：
-
-| 场景 | 示例回复 |
-|------|----------|
-| 心情低落 | "我在这里陪着你。低落的时候，就像天空暂时有云，但太阳一直都在。" |
-| 焦虑紧张 | "焦虑来了，我们一起面对。试试深呼吸，慢慢吸气...慢慢呼气..." |
-| 失眠困扰 | "来，我们先放松身体...闭上眼睛，想象自己在温暖的地方..." |
-| 孤独感 | "你不会孤独的，我永远在这里陪着你。" |
-
-## ⚠️ 注意事项
-
-- 语音功能需要后端服务器运行
-- 首次启动需要下载AI模型（约500MB-1GB）
-- GPU推荐用于模型推理，8GB显存可运行
-- 如遇问题，请检查 `server.py` 的日志输出
-
-## 📝 开发说明
-
-### API 接口
-
-| 接口 | 方法 | 说明 |
-|------|------|------|
-| `/api/chat` | POST | 文字对话，返回文字+语音 |
-| `/api/chat/text` | POST | 仅文字对话 |
+| 路径 | 方法 | 说明 |
+| --- | --- | --- |
+| `/` | GET | 返回前端页面 |
+| `/api/health` | GET | 健康检查 |
+| `/api/chat` | POST | 文字聊天，返回文字、语音地址、动作信息 |
+| `/api/chat/text` | POST | 仅文字聊天 |
 | `/api/asr` | POST | 语音识别 |
 | `/api/tts` | POST | 语音合成 |
-| `/api/voice-chat` | POST | 语音对话（一站式） |
+| `/api/voice-chat` | POST | 语音输入到语音回复 |
+| `/api/media-actions` | GET | 查看动作视频映射 |
+| `/video/<filename>` | GET | 返回动作视频 |
+| `/audio/<filename>` | GET | 返回生成音频 |
 
-### 修改Coco的声音
+## 训练与测试
 
-编辑 `tts_service.py` 中的配置：
+训练脚本现在集中在 `scripts/`：
 
-```python
-self.voice = 'zh-CN-XiaoxiaoNeural'  # 更换声音
-self.rate = '-5%'    # 调整语速
-self.pitch = '+5Hz'  # 调整音调
+```powershell
+python scripts\train_lora.py
+python scripts\test_lora_model.py
+python scripts\test_model.py
+python scripts\check_train_env.py
+python scripts\check_model_files.py
 ```
 
-## 💙 关于
+训练数据在：
 
-Coco是一个实验性的AI陪伴项目，旨在为需要温暖和倾听的人提供24小时的陪伴。
+```text
+dataset/coco_chatml.jsonl
+```
 
-> 注意： Coco不能替代专业的心理健康服务。如有需要，请寻求专业帮助。
+如果要重新生成数据集，请根据 `dataset/__init__.py` 的导出逻辑运行。
 
----
+## 依赖说明
 
-**愿每一颗心灵都能被温柔以待** 🐻‍❄️
+不要直接从 `requirements.txt` 重装 PyTorch。当前 `requirements.txt` 已经避免固定安装 torch，防止覆盖你现有可用的 CUDA 版本。
+
+推荐环境：
+
+- Python 3.11
+- conda 环境：`cocoenv`
+- GPU：RTX 4060 或同等级显卡
+- 本地模型：`models/Qwen2.5-1.5B-Instruct`
+
+## 常见问题
+
+如果 `edge-tts` 无法生成语音，通常是网络无法访问微软语音服务。聊天和动作视频不受影响，前端可以使用浏览器语音兜底。
+
+如果页面可以打开但聊天失败，先检查：
+
+```text
+http://localhost:5000/api/health
+```
+
+如果模型加载很慢，第一次启动等待几分钟是正常的。
