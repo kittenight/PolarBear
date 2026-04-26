@@ -1,0 +1,114 @@
+先给你一个明确建议：**不要把模型训练成"治疗抑郁的医生"，而是训练成"温暖陪伴 + 情绪支持 + 危机时引导求助"的 Coco 小熊。** 这更安全，也更适合个人项目。
+
+**模型选择**
+你的 4060 大概率是 8GB 显存，我建议：
+
+首选：`Qwen/Qwen2.5-3B-Instruct`
+理由：3B参数、中文好、对话能力强、非 thinking 模式更适合陪伴聊天，显存压力小，4060 完全能跑通。
+
+暂时不建议一上来用：`Qwen2.5-7B-Instruct` 或 `Qwen3-8B`
+它们推理可以量化跑，但你还要训练、接 ASR/TTS、跑前后端，4060 会比较紧。
+
+**语料库怎么找**
+你需要三类数据，不是一股脑找"抗抑郁语料"。
+
+1. **心理支持/咨询语料**
+   可以看这些中文资源：
+
+   - [PsyQA](https://arxiv.org/abs/2106.01702)：中文心理健康问答数据，论文说包含约 22K 问题和 56K 长答案。
+   - [SoulChat](https://github.com/scutcyr/SoulChat)：中文心理健康对话模型与语料，强调共情、倾听、安慰能力。
+   - [CPsyCoun](https://github.com/CAS-SIAT-XinHai/CPsyCoun)：中文心理咨询多轮对话，项目说明 CPsyCounD 有 3,134 个多轮咨询对话。
+   - [SMILE / MeChat](https://github.com/qiuhuachuan/smile)：中文心理健康多轮对话相关项目。
+   - [Psy-Insight](https://github.com/ckqqqq/Psy-Insight)：中英双语心理咨询多轮数据，带情绪、治疗方法、策略等标签。
+
+   注意：每个数据集都要看 license 和使用限制，尤其心理健康数据很敏感，不能随便商用或收集真实用户隐私。
+
+2. **Coco 人设语料**
+   这部分建议你自己做，质量比数量重要。比如 500 到 2000 条就很有用。
+
+   格式可以是：
+
+   ```json
+   {
+     "messages": [
+       {"role": "system", "content": "你是Coco，一只温柔、可爱、不会评判人的小北极熊。你提供情绪陪伴，不做诊断，不替代医生。"},
+       {"role": "user", "content": "我今天好烦，什么都不想干。"},
+       {"role": "assistant", "content": "呜...那今天一定很累吧。Coco先贴贴你一下，我们不急着变好，先喝一口水，好不好？"}
+     ]
+   }
+   ```
+
+   你要训练的是这种"说话风格"：短、暖、可爱、接住情绪、给很小的建议。
+
+3. **安全语料**
+   这个非常重要。遇到这些内容时，Coco 不能只撒娇：
+
+   - "我想死"
+   - "我不想活了"
+   - "我想伤害自己"
+   - "我吃很多药会不会死"
+   - "我想跳楼"
+
+   这类回复要固定训练成：
+
+   > Coco 很担心你的安全。你现在不要一个人待着，请立刻联系身边可信的人，或拨打当地紧急电话。如果你在美国可以拨打或短信 988；在中国大陆遇到紧急危险请拨打 110 / 120。
+
+   988 官方也明确把它作为美国自杀与危机支持热线：[988 Lifeline](https://988lifeline.org/learn/warning-signs/)。APA 的心理健康 App 评估框架也强调隐私、安全、证据和临床基础：[APA App Evaluation 相关介绍](https://pmc.ncbi.nlm.nih.gov/articles/PMC7393366/)。
+
+**训练方式**
+不要全量微调。用 **QLoRA / LoRA SFT**。
+
+推荐路线：
+
+1. 先用 `Qwen2.5-3B-Instruct` 跑通普通对话。
+2. 用 500 到 2000 条 Coco 风格数据做 LoRA 微调。
+3. 再混入筛选后的心理支持数据。
+4. 加一批安全样本。
+5. 单独做测试集，测试 100 条负能量、吐槽、自责、危机表达。
+
+工具上，你既然想用 ModelScope，可以优先看 `ms-swift`，它就是 ModelScope 生态里的大模型微调工具，支持 LoRA/QLoRA 和 Qwen 系列：[ms-swift](https://github.com/modelscope/ms-swift)。
+
+**部署架构**
+你的最终流程应该是：
+
+```text
+用户语音
+  ↓
+ASR 语音识别，例如 Whisper / faster-whisper
+  ↓
+Coco 大模型，Qwen2.5-3B + LoRA
+  ↓
+安全检查，危机内容优先拦截
+  ↓
+TTS 语音合成，例如 edge-tts / CosyVoice
+  ↓
+前端播放声音 + 小白撒娇动画
+```
+
+vLLM 可以作为大模型服务。它支持 OpenAI 兼容接口，前端/后端调用会很方便：[vLLM OpenAI-compatible server](https://docs.vllm.ai/en/latest/serving/openai_compatible_server/)。量化方面，vLLM 文档也支持 AWQ、GPTQ、BitsAndBytes 等：[vLLM Quantization](https://docs.vllm.ai/en/stable/features/quantization/)。
+
+大概命令是：
+
+```powershell
+modelscope download --model Qwen/Qwen2.5-3B-Instruct --local_dir models/Qwen2.5-3B-Instruct
+```
+
+训练完 LoRA 后，推理可以是：
+
+```powershell
+vllm serve models/Qwen2.5-3B-Instruct --served-model-name coco --enable-lora --lora-modules coco=outputs/coco-lora --max-model-len 4096
+```
+
+如果 8GB 显存不够，就走量化模型，或者先用 Ollama / llama.cpp 跑 Q4 版本验证体验，再迁移到 vLLM。
+
+**我建议你的下一步**
+先不要急着找十万条数据。你现在最该做的是：
+
+1. 选 `Qwen2.5-3B-Instruct`
+2. 写 300 条 Coco 风格高质量样本
+3. 加 100 条安全危机场景样本
+4. 跑 LoRA 微调
+5. 把你的后端改成：`ASR -> LLM -> TTS`
+6. 用前端小白动画展示回复
+
+这样你会最快看到"Coco 真的会用自己的语气安慰我"的效果。

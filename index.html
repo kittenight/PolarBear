@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>小白</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="pet-app">
+      <section class="pet-scene" aria-label="小白互动区">
+        <div class="pet-stage" id="petStage">
+          <div class="bear bear-idle" id="bear">
+            <img class="bear-img bear-base" src="assets/polar-bear-mascot.png" alt="毛绒小白" draggable="false" />
+            <img class="bear-img bear-head" src="assets/polar-bear-mascot.png" alt="" aria-hidden="true" draggable="false" />
+            <img class="bear-img bear-paws" src="assets/polar-bear-mascot.png" alt="" aria-hidden="true" draggable="false" />
+            <span class="fur-glow" id="furGlow" aria-hidden="true"></span>
+            <span class="pet-trails" id="petTrails" aria-hidden="true"></span>
+            <span class="heart-burst" id="heartBurst" aria-hidden="true"></span>
+          </div>
+          <video class="coco-video" id="cocoVideo" playsinline muted></video>
+        </div>
+        <p class="bear-line" id="bearLine">摸摸小白试试看。</p>
+      </section>
+
+      <!-- 对话面板 -->
+      <section class="chat-panel" id="chatPanel">
+        <div class="chat-header">
+          <span class="chat-title">💬 和Coco聊天</span>
+          <button class="chat-close" id="chatClose" aria-label="关闭">×</button>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+          <div class="message message-coco">
+            <div class="message-avatar">🐻</div>
+            <div class="message-content">
+              <p>嗨，我是Coco，你的小北极熊伙伴 🐻‍❄️</p>
+              <p>不管你开心还是难过，我都在这里陪着你。</p>
+            </div>
+          </div>
+        </div>
+        <div class="chat-input-area">
+          <textarea id="chatInput" placeholder="说点什么..." rows="1"></textarea>
+          <div class="chat-buttons">
+            <button class="btn-voice btn-voice-setting" id="btnVoiceSetting" onclick="toggleVoiceSetting()" title="切换语音开关" style="font-size: 11px; padding: 4px 8px;">
+              🔇 语音关
+            </button>
+            <button class="btn-voice" id="btnVoice" aria-label="语音输入">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+                <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
+                <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+              </svg>
+            </button>
+            <button class="btn-send" id="btnSend" aria-label="发送">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+                <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 打开聊天的按钮 -->
+      <button class="chat-toggle" id="chatToggle" aria-label="打开对话">
+        💬
+      </button>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>

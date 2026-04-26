@@ -1,0 +1,31 @@
+# Coco runtime dependencies
+#
+# Important:
+# Do not install torch from this file. Keep the CUDA-enabled torch that already
+# works in cocoenv, or install torch separately from the official PyTorch index.
+
+# Web backend
+flask==3.0.0
+flask-cors==4.0.0
+
+# LLM runtime / LoRA tools
+transformers==4.45.0
+accelerate==0.34.2
+peft==0.13.2
+trl==0.11.0
+bitsandbytes==0.49.2
+
+# Dataset tooling. These two pins avoid the pyarrow/fsspec compatibility errors
+# already seen on Windows.
+datasets==2.14.0
+pyarrow==12.0.1
+fsspec==2023.6.0
+
+# ASR / TTS
+openai-whisper==20231117
+edge-tts==6.1.6
+soundfile==0.12.1
+
+# Utilities
+numpy==1.26.4
+scipy==1.11.4
