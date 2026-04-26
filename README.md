@@ -30,6 +30,7 @@ PolarBear/
 │   ├── assets/
 │   └── video/
 ├── scripts/                  # 训练、测试、检查脚本
+├── logs/                     # 运行日志
 ├── dataset/                  # 微调数据
 ├── models/                   # 本地模型，不提交 Git
 ├── lora_adapter/             # LoRA 输出，不提交 Git
@@ -80,6 +81,28 @@ http://192.168.1.3:5000
 | `/api/media-actions` | GET | 查看动作视频映射 |
 | `/video/<filename>` | GET | 返回动作视频 |
 | `/audio/<filename>` | GET | 返回生成音频 |
+
+## 日志
+
+项目日志统一放在：
+
+```text
+logs/coco.log
+```
+
+日志采用滚动文件策略：
+
+- 单个日志文件最大约 5 MB
+- 最多保留 5 个历史文件
+- 控制台和文件使用同一套格式
+
+日志格式：
+
+```text
+时间 | 级别 | 进程ID | 模块名 | 内容
+```
+
+运行时生成的日志文件不会提交到 Git，`logs/.gitkeep` 仅用于保留目录。
 
 ## 训练与测试
 

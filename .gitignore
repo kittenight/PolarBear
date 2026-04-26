@@ -6,6 +6,9 @@
 .idea/
 __pycache__/
 *.log
+!/logs/.gitkeep
+logs/*.log
+logs/*.log.*
 backend/static/audio/*.mp3
 backend/static/audio/*.wav
 backend/static/audio/*.webm

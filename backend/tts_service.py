@@ -5,9 +5,12 @@ Edge-TTS 语音合成服务
 
 import edge_tts
 import asyncio
+import logging
 import os
-import tempfile
 import uuid
+
+
+logger = logging.getLogger("coco.tts")
 
 class TTSService:
     def __init__(self):
@@ -22,9 +25,7 @@ class TTSService:
         self.volume = '+0%'
         
         self.ready = True
-        print("[TTS] TTS service ready.")
-        print(f"   voice: {self.voice}")
-        print(f"   rate: {self.rate}")
+        logger.info("tts service ready voice=%s rate=%s", self.voice, self.rate)
     
     async def _synthesize_async(self, text, output_path):
         """
@@ -65,9 +66,10 @@ class TTSService:
         
         try:
             asyncio.run(self._synthesize_async(text, output_path))
+            logger.info("speech generated file=%s chars=%s", os.path.basename(output_path), len(text))
             return output_path
         except Exception as e:
-            print(f"TTS生成错误: {e}")
+            logger.warning("speech generation failed error=%s", e)
             return None
     
     def _create_empty_audio(self, path):
@@ -91,7 +93,7 @@ class TTSService:
         voices = edge_tts.list_voices()
         chinese_voices = [v for v in voices if v['Locale'].startswith('zh-')]
         for v in chinese_voices:
-            print(f"{v['ShortName']:30} | {v['Gender']:6} | {v['FriendlyName']}")
+            logger.info("%-30s | %-6s | %s", v['ShortName'], v['Gender'], v['FriendlyName'])
         return chinese_voices
 
 

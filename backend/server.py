@@ -5,6 +5,10 @@ from pathlib import Path
 from flask import Flask, jsonify, request, send_file, send_from_directory
 from flask_cors import CORS
 
+from logging_config import setup_logging
+
+logger = setup_logging()
+
 from whisper_service import WhisperService
 from tts_service import TTSService
 from chat_service import ChatService
@@ -58,6 +62,13 @@ def chat():
     
     # 生成语音
     audio_path = tts_service.generate_speech(reply)
+    logger.info(
+        "chat completed action=%s emotion=%s safety=%s audio=%s",
+        result.get("action"),
+        result.get("emotion"),
+        result.get("safety_level"),
+        bool(audio_path),
+    )
     
     return jsonify({
         "text": reply,
@@ -81,6 +92,12 @@ def chat_text_only():
         return jsonify({"error": "消息不能为空"}), 400
     
     result = chat_service.generate(user_message)
+    logger.info(
+        "text chat completed action=%s emotion=%s safety=%s",
+        result.get("action"),
+        result.get("emotion"),
+        result.get("safety_level"),
+    )
     
     return jsonify({
         "text": result["text"],
@@ -112,6 +129,7 @@ def asr():
     try:
         # 语音识别
         text = whisper_service.transcribe(tmp_path)
+        logger.info("asr completed text_length=%s", len(text))
         return jsonify({"text": text})
     finally:
         # 清理临时文件
@@ -133,8 +151,10 @@ def tts():
     
     audio_path = tts_service.generate_speech(text)
     if not audio_path:
+        logger.warning("tts unavailable text_length=%s", len(text))
         return jsonify({"error": "语音合成暂不可用"}), 503
 
+    logger.info("tts completed text_length=%s", len(text))
     return send_file(audio_path, mimetype='audio/mpeg')
 
 @app.route('/audio/<filename>')
@@ -188,6 +208,14 @@ def voice_chat():
         
         # 生成语音
         audio_path = tts_service.generate_speech(reply)
+        logger.info(
+            "voice chat completed asr_length=%s action=%s emotion=%s safety=%s audio=%s",
+            len(user_text),
+            result.get("action"),
+            result.get("emotion"),
+            result.get("safety_level"),
+            bool(audio_path),
+        )
         
         return jsonify({
             "text": reply,
@@ -204,12 +232,5 @@ def voice_chat():
             os.remove(tmp_path)
 
 if __name__ == '__main__':
-    print("""
-    ==============================================
-       Coco app starting...
-
-       App:    http://localhost:5000
-       Health: http://localhost:5000/api/health
-    ==============================================
-    """)
+    logger.info("Coco app starting app=http://localhost:5000 health=http://localhost:5000/api/health")
     app.run(host='0.0.0.0', port=5000, debug=False, use_reloader=False)

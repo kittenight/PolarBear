@@ -5,8 +5,11 @@ Whisper 语音识别服务
 
 import whisper
 import torch
+import logging
 import warnings
 warnings.filterwarnings('ignore')
+
+logger = logging.getLogger("coco.asr")
 
 class WhisperService:
     def __init__(self, model_name='small', lazy=True):
@@ -28,18 +31,18 @@ class WhisperService:
         if self.model is not None:
             return
 
-        print(f"[ASR] Loading Whisper {self.model_name} model...")
+        logger.info("loading whisper model=%s", self.model_name)
         
         # 选择设备
         device = "cuda" if torch.cuda.is_available() else "cpu"
-        print(f"   device: {device}")
+        logger.info("whisper device=%s", device)
         
         try:
             self.model = whisper.load_model(self.model_name, device=device)
-            print("   Whisper model ready.")
+            logger.info("whisper model ready")
         except Exception as e:
-            print(f"   Whisper load failed: {e}")
-            print("   ASR will use fallback text.")
+            logger.warning("whisper load failed error=%s", e)
+            logger.warning("asr will use fallback text")
             self.model = None
     
     def transcribe(self, audio_path, language='zh'):
@@ -74,7 +77,7 @@ class WhisperService:
             return result["text"].strip()
         
         except Exception as e:
-            print(f"语音识别错误: {e}")
+            logger.warning("transcription failed error=%s", e)
             return "[抱歉，我没有听清楚，能再说一遍吗？]"
     
     def is_ready(self):

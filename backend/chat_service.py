@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import random
 import re
-import traceback
+import logging
 from pathlib import Path
 
 import torch
@@ -20,6 +20,7 @@ import warnings
 
 warnings.filterwarnings("ignore")
 
+logger = logging.getLogger("coco.chat")
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_MODEL_PATH = PROJECT_ROOT / "models" / "Qwen2.5-1.5B-Instruct"
@@ -108,12 +109,10 @@ class ChatService:
         self._load_model()
 
     def _load_model(self):
-        print("[CHAT] Loading Coco brain...")
-        print(f"       device: {self.device}")
-        print(f"       model: {self.model_path}")
+        logger.info("loading model device=%s path=%s", self.device, self.model_path)
 
         if not self.model_path.exists():
-            print(f"[CHAT] Model path not found: {self.model_path}")
+            logger.error("model path not found path=%s", self.model_path)
             return
 
         try:
@@ -141,14 +140,13 @@ class ChatService:
             if self.use_lora and self.lora_path and self.lora_path.exists():
                 from peft import PeftModel
 
-                print(f"[CHAT] Loading LoRA: {self.lora_path}")
+                logger.info("loading lora path=%s", self.lora_path)
                 self.model = PeftModel.from_pretrained(self.model, str(self.lora_path))
 
             self.model.eval()
-            print("[CHAT] Coco brain ready.")
+            logger.info("model ready")
         except Exception as exc:
-            print(f"[CHAT] Model load failed: {type(exc).__name__}: {exc}")
-            traceback.print_exc()
+            logger.exception("model load failed error=%s", exc)
             self.model = None
 
     def generate(self, user_message: str, max_new_tokens: int = 120) -> dict:
@@ -158,10 +156,12 @@ class ChatService:
 
         crisis = self._detect_crisis(user_message)
         if crisis:
+            logger.warning("crisis content detected")
             return self._result(CRISIS_RESPONSE, action="safety_support", safety_level="crisis")
 
         media = self._detect_media_action(user_message)
         if media and media.get("reply"):
+            logger.info("media action matched action=%s", media["action"])
             return self._result(
                 media["reply"],
                 action=media["action"],
@@ -203,8 +203,7 @@ class ChatService:
                 emotion=self._detect_emotion(user_message),
             )
         except Exception as exc:
-            print(f"[CHAT] Generate failed: {type(exc).__name__}: {exc}")
-            traceback.print_exc()
+            logger.exception("generation failed error=%s", exc)
             return self._rule_fallback(user_message, media)
 
     def generate_reply(self, user_message: str, max_length: int = 120) -> str:
